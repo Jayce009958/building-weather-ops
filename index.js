@@ -12,7 +12,9 @@ import { fileURLToPath } from "url"; // used to rebuild __dirname below
 
 // Create the Express app and choose a port to listen on.
 const app = express();
-const PORT = 3000;
+// Hosting services give us the port in process.env.PORT.
+// On your own computer that variable is empty, so we fall back to 3000.
+const PORT = process.env.PORT || 3000;
 
 // Lets Express read data sent from an HTML form (it appears in req.body).
 app.use(express.urlencoded({ extended: true }));
