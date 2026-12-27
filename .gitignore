@@ -1,0 +1,10 @@
+# Packages installed by "npm i". Anyone who clones the project
+# recreates this folder, so it should not be uploaded.
+node_modules/
+
+# Secrets would go here if the project ever needed them.
+.env
+
+# Windows and macOS clutter.
+.DS_Store
+Thumbs.db

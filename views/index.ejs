@@ -1,0 +1,149 @@
+<%# views/index.ejs - the dashboard page. EJS comments like this one are not sent to the browser. %>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Building Weather Ops</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Building Weather Ops</h1>
+    </header>
+
+    <main>
+      <%# ERROR STATE: shown when "error" has text (a form problem or a failed forecast). %>
+      <% if (error) { %>
+        <div class="error" role="alert">
+          <p><%= error %></p>
+          <%# If the forecast is missing (daily is null), offer a retry link for this building. %>
+          <% if (!daily) { %>
+            <p><a href="/?id=<%= selected.id %>">Try again</a></p>
+          <% } %>
+        </div>
+      <% } %>
+
+      <%# BUILDING TABS: one link per building. The selected one is marked. %>
+      <nav aria-label="Buildings">
+        <ul class="tabs">
+          <% buildings.forEach((building) => { %>
+            <li>
+              <a
+                href="/?id=<%= building.id %>"
+                <% if (building.id === selected.id) { %>aria-current="page"<% } %>
+              >
+                <%= building.name %>
+              </a>
+            </li>
+          <% }) %>
+        </ul>
+      </nav>
+
+      <h2><%= selected.name %> (<%= selected.city %>)</h2>
+
+      <%# CURRENT CONDITIONS: the numbers, or a message if the forecast failed. %>
+      <section aria-labelledby="current-heading">
+        <h3 id="current-heading">Current conditions</h3>
+        <% if (current) { %>
+          <ul>
+            <li>Temperature: <%= current.temperature_2m %> °C</li>
+            <li>Wind: <%= current.wind_speed_10m %> km/h</li>
+            <li>Rain: <%= current.precipitation %> mm</li>
+          </ul>
+        <% } else { %>
+          <p class="empty">Current conditions are not available right now.</p>
+        <% } %>
+      </section>
+
+      <%# TASKS FOR THE TEAM: three possible states. %>
+      <section aria-labelledby="tasks-heading">
+        <h3 id="tasks-heading">Tasks for the team</h3>
+        <%
+          // For each level: a word and a shape. The word is the main cue,
+          // the shape is an extra cue that is quick to spot while scanning.
+          const levelInfo = {
+            high: { label: "High", symbol: "▲" },
+            medium: { label: "Medium", symbol: "◆" },
+            low: { label: "Low", symbol: "●" },
+          };
+        %>
+        <% if (!daily) { %>
+          <%# State 1: no forecast, so we can't tell what the team should do. %>
+          <p class="empty">
+            We can't build the task list without a forecast. Please try again in a moment.
+          </p>
+        <% } else if (alerts.length === 0) { %>
+          <%# State 2: forecast loaded and nothing triggered an alert. %>
+          <p class="empty empty-ok">
+            <span aria-hidden="true">✔</span>
+            No weather alerts for the next 5 days. Routine maintenance can go ahead.
+          </p>
+        <% } else { %>
+          <%# State 3: there are alerts, so list them. %>
+          <ul class="alerts">
+            <% alerts.forEach((alert) => { %>
+              <% const info = levelInfo[alert.level]; %>
+              <li class="alert alert-<%= alert.level %>">
+                <%# aria-hidden hides the shape from screen readers, because the word already says it. %>
+                <span class="badge">
+                  <span aria-hidden="true"><%= info.symbol %></span>
+                  <%= info.label %> priority
+                </span>
+                <strong><%= alert.day %></strong>: <%= alert.text %>
+              </li>
+            <% }) %>
+          </ul>
+        <% } %>
+      </section>
+
+      <%# 5-DAY TABLE: the table, or a message if the forecast failed. %>
+      <section aria-labelledby="forecast-heading">
+        <h3 id="forecast-heading">5-day forecast</h3>
+        <% if (daily) { %>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Day</th>
+                  <th scope="col">High (°C)</th>
+                  <th scope="col">Low (°C)</th>
+                  <th scope="col">Rain (mm)</th>
+                  <th scope="col">Gusts (km/h)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <%# Loop over the dates; "i" reads the same position in the other lists. %>
+                <% daily.time.forEach((day, i) => { %>
+                  <tr>
+                    <th scope="row"><%= day %></th>
+                    <td><%= daily.temperature_2m_max[i] %></td>
+                    <td><%= daily.temperature_2m_min[i] %></td>
+                    <td><%= daily.precipitation_sum[i] %></td>
+                    <td><%= daily.wind_gusts_10m_max[i] %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <p class="empty">The 5-day forecast is not available right now.</p>
+        <% } %>
+      </section>
+
+      <%# ADD A BUILDING: sends "name" and "city" to POST /buildings. %>
+      <section aria-labelledby="add-heading">
+        <h3 id="add-heading">Add a building</h3>
+        <form method="POST" action="/buildings">
+          <label for="name">Building name</label>
+          <input type="text" id="name" name="name" required />
+
+          <label for="city">City</label>
+          <input type="text" id="city" name="city" required />
+
+          <button type="submit">Add building</button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,335 @@
+/* public/styles.css - styles for Building Weather Ops */
+
+/* ---------- 1. Colors and sizes as variables ----------
+   A CSS variable (--name) is defined once and reused with var(--name).
+   To change the look, you only edit this block. */
+:root {
+  --bg: #f4f6f8; /* page background */
+  --surface: #ffffff; /* cards and tables */
+  --text: #1b2733; /* main text */
+  --muted: #52606d; /* secondary text */
+  --border: #d3dae1; /* thin lines */
+  --accent: #0b5cad; /* links, buttons, selected tab */
+  --accent-text: #ffffff; /* text on top of the accent color */
+  --focus: #b45309; /* keyboard focus outline */
+
+  /* One color per alert level (Step 11 adds more than color). */
+  --high: #b42318;
+  --medium: #b54708;
+  --low: #175cd3;
+
+  --error-bg: #fde8e8;
+  --error-text: #7a1c1c;
+
+  --radius: 8px;
+  --space: 1rem;
+}
+
+/* ---------- 2. Dark mode ----------
+   If the device is set to dark mode, replace the same variables
+   with dark values. Nothing else in the file has to change. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1720;
+    --surface: #17212c;
+    --text: #e6edf3;
+    --muted: #9fb0c0;
+    --border: #2c3a48;
+    --accent: #5aa9f0;
+    --accent-text: #0b1520;
+    --focus: #fbbf24;
+
+    --high: #ff8a80;
+    --medium: #ffb74d;
+    --low: #7cb7ff;
+
+    --error-bg: #3b1a1a;
+    --error-text: #ffd0d0;
+  }
+}
+
+/* ---------- 3. Base styles ---------- */
+
+/* border-box makes widths include padding, which avoids layout surprises. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  line-height: 1.5;
+  background: var(--bg);
+  color: var(--text);
+}
+
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: var(--space);
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+/* The page content stays in a centered column, readable on wide screens. */
+main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: var(--space);
+}
+
+h2 {
+  margin: 1.5rem 0 0.5rem;
+}
+
+h3 {
+  margin: 0 0 0.75rem;
+}
+
+/* Each section becomes a card. */
+section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space);
+  margin-bottom: var(--space);
+}
+
+/* ---------- 4. Keyboard focus ----------
+   :focus-visible shows an outline when someone navigates with the
+   Tab key, so they always know where they are. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---------- 5. Building tabs ---------- */
+.tabs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap; /* tabs wrap to a new line on narrow screens */
+  gap: 0.5rem;
+}
+
+.tabs a {
+  display: block;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.tabs a:hover {
+  border-color: var(--accent);
+}
+
+/* The selected tab (set by aria-current="page" in the template). */
+.tabs a[aria-current="page"] {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+/* ---------- 6. Lists inside cards ---------- */
+section ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+/* The tasks list has no bullets; each task is its own box. */
+.alerts {
+  list-style: none;
+  padding-left: 0;
+}
+
+.alert {
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--border);
+  border-left-width: 6px;
+  border-radius: var(--radius);
+}
+
+/* Left border color by level. Step 11 adds labels and icons too. */
+/* Each level gets its own color AND its own border style, so the
+   levels can be told apart even without color:
+   high = thick solid, medium = dashed, low = dotted. */
+.alert-high {
+  border-left-color: var(--high);
+  border-left-style: solid;
+  border-left-width: 8px;
+}
+.alert-medium {
+  border-left-color: var(--medium);
+  border-left-style: dashed;
+}
+.alert-low {
+  border-left-color: var(--low);
+  border-left-style: dotted;
+}
+
+/* The label ("▲ High priority") shown at the start of each task. */
+.badge {
+  display: inline-block;
+  margin-right: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* The label takes the level's color. */
+.alert-high .badge {
+  color: var(--high);
+}
+.alert-medium .badge {
+  color: var(--medium);
+}
+.alert-low .badge {
+  color: var(--low);
+}
+
+/* ---------- 7. Error message and empty states ---------- */
+.error {
+  background: var(--error-bg);
+  color: var(--error-text);
+  border: 1px solid var(--error-text);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  margin: 0 0 var(--space);
+}
+
+/* The error box can hold two lines (message + "Try again" link). */
+.error p {
+  margin: 0 0 0.5rem;
+}
+.error p:last-child {
+  margin-bottom: 0;
+}
+
+/* The link takes the error text color so it stays readable in dark mode. */
+.error a {
+  color: inherit;
+  font-weight: 600;
+}
+
+/* Messages that stand in for missing data. */
+.empty {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* The calm "all clear" message is slightly stronger than the others. */
+.empty-ok {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ---------- 8. Forecast table ---------- */
+/* On a narrow screen the table scrolls sideways inside its own box
+   instead of stretching the whole page. */
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.5rem 0.75rem;
+  text-align: right;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+/* The first column (the dates) and the headings read better left-aligned. */
+th[scope="row"],
+thead th:first-child {
+  text-align: left;
+}
+
+thead th {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* ---------- 9. Add-a-building form ---------- */
+form {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 420px;
+}
+
+label {
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  font: inherit; /* 1rem text also stops iPhones zooming in on focus */
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+button {
+  margin-top: 0.5rem;
+  padding: 0.7rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent-text);
+  background: var(--accent);
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+button:hover {
+  filter: brightness(1.1);
+}
+
+/* ---------- 10. Small screens ---------- */
+@media (max-width: 600px) {
+  h1 {
+    font-size: 1.25rem;
+  }
+
+  main,
+  header {
+    padding: 0.75rem;
+  }
+
+  /* Tabs share the width evenly so they are easy to tap. */
+  .tabs li {
+    flex: 1 1 100%;
+  }
+
+  form {
+    max-width: none;
+  }
+}
