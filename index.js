@@ -37,10 +37,28 @@ app.use(express.static(path.join(__dirname, "public")));
 // The address of the Open-Meteo forecast API (no API key needed).
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 
+// A simple memory of recent forecasts. The key is the building's
+// coordinates; the value holds the data and the time we saved it.
+const forecastCache = new Map();
+
+// How long a saved forecast stays fresh: 10 minutes, in milliseconds.
+const CACHE_MS = 10 * 60 * 1000;
+
 // Asks Open-Meteo for the weather at a given latitude and longitude.
-// "async" lets us use "await", which pauses until the API answers.
+// If we fetched the same place in the last 10 minutes, reuse that answer
+// instead of calling the API again (this avoids "429 Too Many Requests").
 async function getForecast(lat, lon) {
-  // Axios builds the URL for us: FORECAST_URL?latitude=...&longitude=...
+  const key = `${lat},${lon}`;
+  const cached = forecastCache.get(key);
+
+  // Date.now() is the current time. If the saved copy is recent, use it.
+  if (cached && Date.now() - cached.savedAt < CACHE_MS) {
+    console.log("Using cached forecast for", key);
+    return cached.data;
+  }
+
+  // Otherwise ask the API. Axios builds the URL for us:
+  // FORECAST_URL?latitude=...&longitude=...
   const response = await axios.get(FORECAST_URL, {
     params: {
       latitude: lat,
@@ -59,7 +77,8 @@ async function getForecast(lat, lon) {
     timeout: 10000,
   });
 
-  // Axios puts the API's JSON answer inside response.data.
+  // Save the answer with the time, so the next request can reuse it.
+  forecastCache.set(key, { savedAt: Date.now(), data: response.data });
   return response.data;
 }
 
@@ -204,6 +223,10 @@ function describeApiError(error) {
   // The request took longer than our timeout.
   if (error.code === "ECONNABORTED" || error.code === "ETIMEDOUT") {
     return "The weather service took too long to respond. Please try again.";
+  }
+  // 429 means the weather service is limiting how often we can ask.
+  if (error.response?.status === 429) {
+    return "The weather service is busy right now. Please wait a minute and try again.";
   }
   // The service answered, but with an error status (400, 500, ...).
   if (error.response) {
