@@ -5,6 +5,8 @@ forecast into maintenance tasks for the team.
 
 Built as a capstone project for the Udemy Web Development Bootcamp.
 
+![Building Weather Ops dashboard](screenshot.png)
+
 ## Features
 
 - Building tabs: switch between managed buildings.
@@ -66,6 +68,16 @@ building-weather-ops/
 | ------ | ------------ | -------------------------------------------------------------- |
 | GET    | `/`          | Shows the dashboard. Use `/?id=2` to pick a building.          |
 | POST   | `/buildings` | Looks up a city, adds the building, and redirects to its page. |
+
+## Deployment note
+
+The app can be deployed to a Node host such as Render. It listens on
+`process.env.PORT`, and `npm start` runs `node index.js`.
+
+The free Open-Meteo API limits requests per IP address. On free shared
+hosting, that shared address can be rate-limited (HTTP 429). The app handles
+this with a friendly message and caches each forecast for 10 minutes. It runs
+reliably on a local machine, which is how the screenshot above was taken.
 
 ## Notes
 
